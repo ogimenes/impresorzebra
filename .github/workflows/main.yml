@@ -1,0 +1,24 @@
+name: Compilar PowerShell para EXE
+
+on:
+  workflow_dispatch: # Permite que você clique em um botão para gerar o EXE
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v3
+
+      - name: Instalar PS2EXE e Compilar
+        shell: pwsh
+        run: |
+          Install-Module -Name ps2exe -Force -Scope CurrentUser
+          # Aqui ele cria o executável ocultando a janela do console (-noConsole)
+          ps2exe .\app.ps1 .\ZebraDesigner.exe -noConsole -icon "C:\Windows\System32\shell32.dll,16"
+
+      - name: Disponibilizar o arquivo para baixar
+        uses: actions/upload-artifact@v3
+        with:
+          name: ZebraDesigner-Executavel
+          path: .\ZebraDesigner.exe
